@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Wordy Shirt</title>
+<meta name="claude:search" content="Wordy Shirt is a word puzzle game in a cartoon screen-printing workshop. Customers send garbled slogan orders; you swipe letters on a stitched leather wheel to find each word, print it on a t-shirt, and sell it for coins. Over 170 levels, a misprint bin for bonus words, a shop, designs gallery, levels list and a daily drop.">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--denim:#2c4d70;--denim2:#1f3a58;--deep:#16293d;--navy:#1d3550;--ink:#1b3049;--teal:#2fb3c0;--teal2:#1f8f9c;--cream:#fbf3df;--gold:#f7c23b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:#fff;font:800 16px/1.25 Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.lil{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* The whole game is laid out on a 430-wide stage that is scaled to the phone's width. */
+#stage{position:absolute;left:0;top:0;width:430px;transform-origin:0 0;overflow:hidden;background:var(--deep)}
+.abs{position:absolute}
+/* On wide screens, a soft blurred copy of the workshop fills the sides */
+body:before{content:"";position:fixed;inset:-40px;background:url(art/bg.jpg) center/cover;filter:blur(28px) brightness(.45);pointer-events:none}
+
+#bg{position:absolute;left:-10px;width:450px;height:807px;pointer-events:none}
+#deck{position:absolute;left:0;right:0;bottom:0;height:218px;background:linear-gradient(#2c4d70,#203d5b 40%,#18314a);border-top:4px solid #3c638c;box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+#deck:before{content:"";position:absolute;left:10px;right:10px;top:8px;border-top:2px dashed rgba(255,255,255,.28)}
+
+/* Header */
+#hdr{position:absolute;left:0;right:0;top:0;height:58px;background:linear-gradient(#2f5378,#244466);border-bottom:2px dashed rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35);z-index:3}
+#xp{position:absolute;left:30px;top:18px;width:86px;height:22px;border-radius:11px;background:#14304b;box-shadow:inset 0 2px 4px rgba(0,0,0,.55);overflow:hidden}
+#xp i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:11px;background:linear-gradient(#8ff0f4,#2fb3c0);transition:width .6s}
+#star{position:absolute;left:6px;top:5px;width:48px;height:48px;background:url(art/icon-star.webp) center/contain no-repeat;display:grid;place-items:center;font-size:19px;color:#5a3a00;padding-top:4px;text-shadow:0 1px 0 #ffe9a0}
+#logo{position:absolute;left:151px;top:4px;width:128px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));z-index:4}
+#coins{position:absolute;right:36px;top:13px;height:32px;padding:0 12px 0 36px;border-radius:16px;background:#14304b;box-shadow:inset 0 2px 4px rgba(0,0,0,.55);display:flex;align-items:center;font-size:20px}
+#coins img{position:absolute;left:-4px;top:-4px;width:40px}
+#gear{position:absolute;right:5px;top:15px;width:28px;height:28px;border-radius:50%;background:#14304b;display:grid;place-items:center}
+#gear svg{width:17px;height:17px}
+
+/* Second row tabs */
+#lvlTab{position:absolute;left:0;top:58px;height:24px;max-width:150px;overflow:hidden;text-overflow:ellipsis;padding:0 10px 0 8px;border-radius:0 0 12px 0;background:rgba(29,53,80,.92);font-size:12px;line-height:24px;z-index:2;white-space:nowrap}
+#rack{position:absolute;right:0;top:58px;width:118px;height:44px;border-radius:0 0 0 12px;background:rgba(29,53,80,.92);z-index:2;text-align:center;font-size:12.5px;padding-top:3px}
+#rackTees{display:flex;justify-content:center;gap:3px;margin-top:2px}
+#rackTees svg{width:17px;height:15px}
+
+/* Customer + garbled order */
+#cust{position:absolute;left:10px;top:96px;width:84px;height:84px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2}
+#bubble{position:absolute;left:110px;top:94px;width:196px;background:#fff;color:#14222f;border-radius:14px;padding:7px 11px 8px;box-shadow:0 3px 0 #c6d2dd,0 6px 14px rgba(0,0,0,.35);z-index:2}
+#bubble:before{content:"";position:absolute;left:-13px;top:40px;border:8px solid transparent;border-right:15px solid #fff;border-left:0}
+#bubble .h{font-size:14px;font-weight:900}
+#garble{font:400 15px/1.3 'Lilita One';letter-spacing:2px;margin:2px 0;word-spacing:3px}
+#garble .gap{color:#7b8ea0}
+#say{font-size:14px;font-weight:900}
+
+/* Bonus words + misprint bin tag over the basket */
+#bonusList{position:absolute;right:12px;top:194px;text-align:right;font-size:15px;z-index:2;text-shadow:0 2px 2px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.4)}
+#bonusList div{display:flex;justify-content:flex-end;align-items:center;gap:3px;animation:pop .35s}
+#bonusList b{color:#ffd65a;font-weight:400}
+#bonusList img{width:16px}
+#binTag{position:absolute;right:16px;width:76px;padding:3px 0;background:#efe4c8;color:#3b2c1c;border-radius:4px;transform:rotate(8deg);font-size:12px;line-height:1.05;text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.4);z-index:2}
+#binTag small{display:block;font-size:11px;color:#1f8f9c}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* Shirt and printed words */
+#printing{position:absolute;left:0;right:0;text-align:center;font-size:15px;color:#3b2a18;text-shadow:0 1px 0 rgba(255,255,255,.6);opacity:0;transition:opacity .2s;z-index:2}
+#printing.on{opacity:1}
+#shirtWrap{position:absolute;transition:transform .9s ease-in,opacity .9s}
+#shirt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#words{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.row{display:flex}
+.t{display:grid;place-items:center;font:400 1px 'Lilita One';border-radius:12%}
+.t.empty{border:2.5px dashed rgba(255,248,225,.85)}
+.t.now{border:2.5px dashed #fff;background:rgba(255,255,255,.14)}
+.t.hint{color:rgba(27,48,73,.6)}
+.t.ink{border:3px solid var(--ink);color:var(--ink);background:rgba(255,255,255,.08)}
+.t.wet{border:3px solid var(--ink);color:#0d2c44;background:linear-gradient(#5fd2dc,#2aa6b4);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.row.stamp .t{animation:stamp .34s backwards}
+@keyframes stamp{from{transform:scale(1.6) rotate(-8deg);opacity:0}}
+.swipe{position:absolute;height:44%;top:28%;left:-6%;right:-6%;background:linear-gradient(90deg,rgba(47,179,192,0),rgba(47,179,192,.55) 12%,rgba(47,179,192,.55) 88%,rgba(47,179,192,0));border-radius:40%;z-index:-1;animation:swipe .45s ease-out}
+@keyframes swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.splat{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;animation:spl .3s ease-out}
+@keyframes spl{from{transform:scale(0)}}
+#squeegee{position:absolute;width:150px;height:44px;border-radius:8px;background:linear-gradient(#c58b55,#8f5a2e);border-bottom:9px solid var(--teal2);box-shadow:0 6px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;z-index:3}
+#squeegee.go{animation:sweep .9s ease-in-out}
+@keyframes sweep{0%{opacity:1;transform:translate(-40px,0) rotate(-10deg)}100%{opacity:0;transform:translate(160px,260px) rotate(4deg)}}
+
+/* Word being swiped */
+#preview{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px 9px;border-radius:14px;background:#fbf3df;box-shadow:0 4px 0 #d7c79f,0 8px 16px rgba(0,0,0,.35);z-index:3;opacity:0;transition:opacity .15s}
+#preview.on{opacity:1}
+#preview span{width:36px;height:40px;border-radius:9px;display:grid;place-items:center;font:400 27px 'Lilita One';color:#fff;background:linear-gradient(#4cc6d1,#1f8f9c);border:2px solid #17616a;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#preview.bad{animation:shake .32s}#preview.bad span{background:linear-gradient(#ff8a7a,#d64b3c);border-color:#9b2f24}
+#preview.dup span{background:linear-gradient(#ffd66b,#e6a520);border-color:#a8740e}
+#preview.good span{background:linear-gradient(#8de59a,#3ba354);border-color:#287039}
+@keyframes shake{25%{margin-left:-8px}75%{margin-left:8px}}
+
+/* Wheel and side panels */
+.panel{position:absolute;width:92px;height:70px;border-radius:16px;background:linear-gradient(#2f5378,#22415f);border:2px solid rgba(255,255,255,.22);box-shadow:0 5px 0 #11263a,0 8px 14px rgba(0,0,0,.4);display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;text-shadow:0 2px 2px rgba(0,0,0,.6);z-index:3}
+.panel img{height:30px}
+.panel:active{transform:translateY(3px);box-shadow:0 2px 0 #11263a}
+.panel em{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font-style:normal;background:#14304b;border-radius:10px;padding:1px 8px 1px 22px;font-size:13px;color:var(--gold);white-space:nowrap}
+.panel em img{position:absolute;left:2px;top:1px;height:16px}
+#wheel{position:absolute;width:184px;height:184px;touch-action:none;z-index:4}
+#wheel .disc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.L{position:absolute;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font:400 34px 'Lilita One';color:#fff8ea;text-shadow:0 3px 0 #5b3417,0 0 2px #3a1f0b;transition:transform .1s}
+.L.sel{box-shadow:0 0 0 3px #8ef0f4,0 0 16px #5fe0e8;background:rgba(120,230,236,.18);transform:translate(-50%,-50%) scale(1.06)}
+.L.popin{animation:lpop .3s backwards}
+@keyframes lpop{from{transform:translate(-50%,-50%) scale(0)}}
+#finger{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px #2fb3c0;pointer-events:none;display:none;z-index:5}
+#tutText{position:absolute;left:0;right:0;text-align:center;font:400 17px 'Lilita One';text-shadow:0 2px 3px #000;display:none;z-index:4}
+
+/* Bottom menu (the wheel sits in the middle) */
+#nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(#2a4a6c,#1c3652);border-top:2px dashed rgba(255,255,255,.3);z-index:2}
+#nav button{position:absolute;bottom:4px;width:72px;display:grid;justify-items:center;font-size:12px;gap:1px;text-shadow:0 1px 2px #000}
+#nav img{height:30px}
+#nav .badge{position:absolute;right:16px;top:-2px;width:13px;height:13px;border-radius:50%;background:#e8473b;border:2px solid #fff;display:none}
+
+#banner{position:absolute;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:rgba(20,40,60,.92);font-size:16px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}
+#banner.on{opacity:1}
+.fly{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;background:url(art/icon-coin.webp) center/contain no-repeat;z-index:9;pointer-events:none;transition:left .55s cubic-bezier(.5,0,.6,1),top .55s cubic-bezier(.2,-.4,.6,1),transform .55s}
+
+/* Pop-up cards */
+#modal{position:fixed;inset:0;background:rgba(10,20,32,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+#card{width:min(360px,100%);max-height:86vh;overflow:auto;background:var(--cream);color:#1d2b38;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:4px dashed #d9c391;text-align:center;animation:cpop .22s}
+@keyframes cpop{from{transform:scale(.86);opacity:0}}
+#card h2{font:400 30px 'Lilita One';margin:0 0 6px;color:var(--denim)}
+#card p{margin:6px 0 12px}
+.btn{display:inline-block;background:linear-gradient(#ffd25e,#f0a51f);color:#4a2c00;border:0;border-radius:14px;padding:11px 20px;font:400 19px 'Lilita One';box-shadow:0 4px 0 #b27410;margin:4px;min-height:44px}
+.btn.alt{background:linear-gradient(#5ec9d4,var(--teal2));color:#fff;box-shadow:0 4px 0 #17616a}
+.btn:disabled{filter:grayscale(1);opacity:.55}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.tee{position:relative;aspect-ratio:1.09;background:url(art/shirt.webp) center/contain no-repeat;display:grid;place-items:center;padding:14% 24% 24%;font:400 9px/1.05 'Lilita One';color:#14324a;text-align:center;overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:left}
+.item span{flex:1}.item small{color:#5c7286}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.lv button{aspect-ratio:1;border-radius:12px;background:#fff;font:400 16px 'Lilita One';color:var(--denim);box-shadow:0 3px 0 #d9c391}
+.lv button.done{background:linear-gradient(#5ec9d4,var(--teal2));color:#fff;box-shadow:0 3px 0 #17616a}
+.lv button.cur{outline:3px solid var(--gold)}
+.lv button:disabled{opacity:.4}
+.words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.words span{background:#fff;border-radius:8px;padding:3px 8px;font:400 15px 'Lilita One';color:var(--teal2)}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #e6d9b8}
+.tog{width:52px;height:30px;border-radius:15px;background:#c9c2b0;position:relative}
+.tog:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on{background:var(--teal2)}.tog.on:after{left:25px}
+/* Hot press streak chip under the rack */
+#streak{position:absolute;right:0;top:102px;width:118px;height:24px;border-radius:0 0 0 12px;background:linear-gradient(90deg,#ff9a2e,#e8473b);font-size:13px;line-height:24px;text-align:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.4);display:none;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+#streak.on{display:block;animation:pop .35s}
+#streak img{height:17px;vertical-align:-3px;margin-right:3px}
+/* My shop */
+.stg{font:400 26px 'Lilita One';color:var(--teal2);margin:2px 0}
+.pips{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}
+.pips i{width:30px;height:8px;border-radius:4px;background:#e0d3b2}.pips i.done{background:var(--teal2)}.pips i.cur{background:var(--gold)}
+.bar{height:12px;border-radius:6px;background:#e6dcc4;overflow:hidden;margin:4px 20px}.bar i{display:block;height:100%;background:linear-gradient(#8ff0f4,#2fb3c0)}
+.ic{width:46px;height:46px;border-radius:12px;background:#f3ead4;display:grid;place-items:center;flex:none}.ic img{max-width:40px;max-height:40px}
+.item.own{opacity:.75}
+.next{font-size:13px;color:#5c7286;margin:6px 0}
+/* Wall of fame */
+.fame{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:7px 10px;margin:7px 0;text-align:left;width:100%;box-shadow:0 2px 0 #e3d6b4}
+.fame img{width:46px;height:46px;flex:none}
+.fame span{flex:1;font-size:14px}.fame small{color:#5c7286;font-size:12px}
+.fame .bar{margin:4px 0 0}
+.frames{font:400 18px 'Lilita One';color:#b8860b;white-space:nowrap;display:flex;align-items:center;gap:3px}.frames img{height:24px}
+.fame.sel{outline:3px solid var(--gold)}
+#allW{color:var(--teal2);font-weight:900}
+.pi{height:18px;vertical-align:-4px;margin-right:4px}
+.perk{background:#e9f8f9;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:14px;color:#17616a}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bg" src="art/bg.jpg" alt="">
+  <div id="deck"></div>
+
+  <div id="hdr">
+    <div id="xp"><i></i></div>
+    <div id="star" class="lil">1</div>
+    <div id="coins" class="lil"><img src="art/icon-coin.webp" alt=""><span id="coinN">200</span></div>
+    <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+  <img id="logo" src="art/logo.webp" alt="Wordy Shirt">
+  <div id="lvlTab" class="lil">LVL 1 • SURFER SAM</div>
+  <div id="rack" class="lil">RACK: <span id="rackN">0</span>/5 SOLD<div id="rackTees"></div></div>
+  <div id="streak" class="lil"></div>
+
+  <img id="cust" src="art/cust-surfer.webp" alt="">
+  <div id="bubble"><div class="h">Garbled order:</div><div id="garble"></div><div id="say"></div></div>
+  <div id="bonusList" class="lil"></div>
+  <button id="binTag" class="lil">MISPRINT BIN<small><span id="binN">0</span>/10</small></button>
+
+  <div id="printing" class="lil">PRINTING… ✨</div>
+  <div id="shirtWrap"><img id="shirt" src="art/shirt.webp" alt=""><div id="words"></div></div>
+  <div id="squeegee"></div>
+
+  <div id="preview"></div>
+  <div id="tutText"></div>
+  <button class="panel lil" id="shuf"><img src="art/icon-shuffle.webp" alt="">SHUFFLE</button>
+  <button class="panel lil" id="hint"><img src="art/icon-hint.webp" alt="">HINT<em><img src="art/icon-coin.webp" alt=""><span id="hintCost">50</span></em></button>
+  <div id="wheel"><img class="disc" src="art/wheel.webp" alt=""><svg id="path"></svg><div id="finger"></div></div>
+
+  <nav id="nav" class="lil">
+    <button id="bShop" style="left:4px"><img src="art/icon-shop.webp" alt="">MY SHOP<span class="badge" id="shopBadge"></span></button>
+    <button id="bDes" style="left:72px"><img src="art/icon-designs.webp" alt="">WALL</button>
+    <button id="bLvls" style="right:72px"><img src="art/icon-star.webp" alt="">LEVELS</button>
+    <button id="bDrop" style="right:4px"><img src="art/icon-drop.webp" alt="">DAILY DROP<span class="badge" id="dropBadge"></span></button>
+  </nav>
+  <div id="banner" class="lil"></div>
+</div>
+<div id="modal"><div id="card"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CUST={
+ surfer:{name:'SURFER SAM',img:'art/cust-surfer.webp',happy:'Gnarly! Totally wearing this.',lines:['Make it pop, dude! 🤙','Gnarly. Totally gnarly.','Waves are calling, bro!','Print it before high tide!']},
+ grandma:{name:'GRANDMA ROSE',img:'art/cust-grandma.webp',happy:"Oh, it's lovely, sweetie!",lines:['IS THIS THING ON??','For my grandkids, dear!','Bless your heart, sweetie.','Big letters, my glasses!']},
+ gym:{name:'BIG BROCK',img:'art/cust-gym.webp',happy:'BEAST MODE. Love it!',lines:['Make it HUGE, bro! 💪','No skipping leg day!','Print it like you mean it!','Rep it out, champ!']},
+ skater:{name:'SKATER KAI',img:'art/cust-skater.webp',happy:"Okay, that's actually sick.",lines:['Keep it rad, okay?','Something for the park!','Make it look sick!','No cringe, please.']}
+};
+const HUES=[0,190,300,215,335,250,170,280,20,230,320,200];
+let LEVELS=[];
+let st={lvl:0,max:0,coins:200,sold:0,made:[],drop:'',owned:[],found:{},jar:0,mute:false,hapt:true,tut:false,recent:[],streak:0,fame:null};
+try{const s=JSON.parse(localStorage.getItem('wordyshirt')||'null');if(s)st=Object.assign(st,s);if(st.max<st.lvl)st.max=st.lvl;if(!st.recent)st.recent=[]}catch(e){}
+const save=()=>{try{localStorage.setItem('wordyshirt',JSON.stringify(st))}catch(e){}};
+let L,wi,hints,letters,accept,busy=false,cur=0,hueNow=0,shownCoins=st.coins;
+let H=932,S=1,geo={};
+
+// ---------- sounds and vibration ----------
+let ac;const tone=(f,d=.08,type='sine',v=.08,delay=0)=>{if(st.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const sfx={tap:n=>tone(420+n*60,.06,'triangle',.06),good:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.07)),bad:()=>tone(150,.18,'square',.05),coin:()=>{tone(988,.07,'square',.035);tone(1319,.1,'square',.035,.05)},print:()=>[392,523,659,784,1046].forEach((f,i)=>tone(f,.2,'triangle',.07,i*.08))};
+const buzz=ms=>{if(st.hapt&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+
+// ---------- layout: 430-wide stage, top block pinned up, controls pinned down, shirt in between ----------
+function fit(){
+ // fit the whole 430-wide game inside the window: phones fill the width, wide screens fit by height
+ const vw=innerWidth,vh=innerHeight;S=Math.min(vw/430,vh/760);H=Math.max(700,vh/S);if(H*S>vh+1){S=vh/H}
+ const s=$('stage');s.style.height=H+'px';s.style.transformOrigin='0 0';s.style.transform='scale('+S+')';
+ s.style.left=Math.round((vw-430*S)/2)+'px';
+ $('card').style.transform='scale('+Math.max(1,S)+')';s.style.top=Math.round(Math.max(0,(vh-H*S)/2))+'px';
+ // bottom controls
+ const navH=60,wheelD=184,wheelCY=H-152;
+ const w=$('wheel');w.style.left=(215-wheelD/2)+'px';w.style.top=(wheelCY-wheelD/2)+'px';
+ $('shuf').style.left='26px';$('shuf').style.top=(wheelCY-46)+'px';
+ $('hint').style.right='26px';$('hint').style.top=(wheelCY-46)+'px';
+ const prevY=wheelCY-wheelD/2-58;$('preview').style.top=prevY+'px';$('tutText').style.top=(prevY+12)+'px';
+ // shirt between the order card and the swipe bar
+ const T=186,B=prevY+22,avail=B-T,ratio=876/800;
+ let sw=Math.min(372,avail*ratio),sh=sw/ratio,top=T+(avail-sh)*.85;
+ const sx=215-sw/2,sp=$('shirtWrap');sp.style.left=sx+'px';sp.style.top=top+'px';sp.style.width=sw+'px';sp.style.height=sh+'px';
+ const wd=$('words');wd.style.left=(sw*.26)+'px';wd.style.top=(sh*.27)+'px';wd.style.width=(sw*.48)+'px';wd.style.height=(sh*.44)+'px';
+ $('printing').style.top=(top-22)+'px';
+ $('squeegee').style.left=(215-90)+'px';$('squeegee').style.top=(top+sh*.12)+'px';
+ // background: the print table sits behind the shirt
+ const cy=top+sh/2,bgH=807;$('bg').style.top=(cy-.59*bgH)+'px';
+ const basketY=cy-.59*bgH+.24*bgH,binY=Math.max(150,Math.min(top-10,basketY));$('binTag').style.top=binY+'px';$('bonusList').style.top=(binY+44)+'px';
+ $('banner').style.top=(top+sh*.06)+'px';
+ geo={sw,sh,top};
+ tiles();
+}
+addEventListener('resize',fit);
+
+function banner(t){const e=$('banner');e.textContent=t;e.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>e.classList.remove('on'),1300)}
+function showCoins(){$('coinN').textContent=shownCoins.toLocaleString()}
+function countTo(){try{shopBadge()}catch(e){}const from=shownCoins,to=st.coins,t0=performance.now();cancelAnimationFrame(countTo.r);const step=t=>{const k=Math.min(1,(t-t0)/500);shownCoins=Math.round(from+(to-from)*k);showCoins();if(k<1)countTo.r=requestAnimationFrame(step)};countTo.r=requestAnimationFrame(step)}
+function stageXY(el){const r=el.getBoundingClientRect(),s=$('stage').getBoundingClientRect();return[(r.left+r.width/2-s.left)/S,(r.top+r.height/2-s.top)/S]}
+function flyCoins(fromEl,n){const [x0,y0]=stageXY(fromEl),[x1,y1]=stageXY($('coins').querySelector('img'));let left=n;
+ for(let i=0;i<n;i++){const c=document.createElement('div');c.className='fly';c.style.left=(x0+(Math.random()-.5)*40)+'px';c.style.top=(y0+(Math.random()-.5)*30)+'px';$('stage').appendChild(c);
+  setTimeout(()=>{c.style.left=x1+'px';c.style.top=y1+'px';c.style.transform='scale(.7)'},30+i*50);
+  setTimeout(()=>{c.remove();sfx.coin();if(--left===0)countTo()},600+i*50)}}
+
+const teeSVG=on=>'<svg viewBox="0 0 24 20"><path d="M7 1 2 4l2 5 2-1v11h12V8l2 1 2-5-5-3c-1 2-3 2.6-5 2.6S8 3 7 1z" fill="'+(on?'#f7efe0':'none')+'" stroke="'+(on?'#f7efe0':'#8fdbe2')+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function rack(){const r=st.sold%5;$('rackN').textContent=r;$('rackTees').innerHTML=[0,1,2,3,4].map(i=>teeSVG(i<r)).join('');$('xp').firstElementChild.style.width=(r*20)+'%'}
+function streakChip(){const e=$('streak'),n=st.streak||0;e.className='lil'+(n>=1?' on':'');e.innerHTML='<img src="art/up-flame.webp" alt="">HOT PRESS x'+n}
+function badge(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();$('dropBadge').style.display=st.drop!==k?'block':'none'}
+
+function start(i){
+ cur=i;L=LEVELS[i%LEVELS.length];wi=0;hints={};busy=false;usedHint=false;
+ const c=CUST[L.c];$('cust').src=c.img;$('say').textContent=c.lines[i%c.lines.length];
+ $('star').textContent=i+1;$('lvlTab').textContent='LVL '+(i+1)+' • '+c.name;
+ hueNow=HUES[(i+Math.floor(i/LEVELS.length)*3)%HUES.length];$('shirt').style.filter='hue-rotate('+hueNow+'deg) drop-shadow(0 8px 10px rgba(0,0,0,.35))';
+ const sp=$('shirtWrap');sp.style.transition='none';sp.style.transform='';sp.style.opacity=1;void sp.offsetWidth;sp.style.transition='';
+ rack();badge();shopBadge();streakChip();setJar();shownCoins=st.coins;showCoins();hintLabel();garble();buildTiles();wheelLoad();fit();
+ if(!st.tut&&i===0)tutorial();
+}
+function garble(){$('garble').innerHTML=L.words.map((w,i)=>i<wi?w.word:'<span class="gap">['+'_'.repeat(w.word.length)+']</span>').join(' ')}
+
+// ---------- tiles printed on the shirt ----------
+function buildTiles(stampRow){
+ $('words').innerHTML=L.words.map((w,i)=>{
+  const cls=i<wi?(i===wi-1?'wet':'ink'):(i===wi?'now':'empty');
+  return '<div class="row'+(i===stampRow?' stamp':'')+'" style="position:relative">'+(i===stampRow?'<i class="swipe"></i>':'')+[...w.word].map((ch,j)=>{const h=i===wi&&hints[j];return '<div class="t '+cls+(h?' hint':'')+'" style="animation-delay:'+(j*55)+'ms">'+((i<wi||h)?ch:'')+'</div>'}).join('')+'</div>'}).join('');
+ tiles();
+}
+function tiles(){
+ if(!L||!geo.sw)return;const bw=geo.sw*.48,bh=geo.sh*.44,rows=L.words.length,mx=Math.max(...L.words.map(w=>w.word.length));
+ const s=Math.floor(Math.min(46,bw/(mx+(mx-1)*.14),bh/(rows+(rows-1)*.26))),g=Math.round(s*.14);
+ $('words').querySelectorAll('.row').forEach(r=>{r.style.gap=g+'px';r.style.marginBottom=Math.round(s*.26)+'px'});
+ $('words').querySelectorAll('.t').forEach(t=>{t.style.width=t.style.height=s+'px';t.style.fontSize=Math.round(s*.68)+'px'});
+}
+
+// ---------- the wheel ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+function wheelLoad(){
+ const W=L.words[wi];letters=[...W.letters];accept=new Set(W.accept.split(' '));
+ do shuffle(letters);while(letters.join('')===W.word&&letters.length>2);
+ const wh=$('wheel');wh.querySelectorAll('.L').forEach(e=>e.remove());
+ letters.forEach((ch,i)=>{const e=document.createElement('div');e.className='L popin';e.style.animationDelay=(i*40)+'ms';e.textContent=ch;wh.appendChild(e)});place();
+}
+function place(){const n=letters?letters.length:0,R=n>6?33:n>4?31:28,fs=n>6?29:34;$('wheel').querySelectorAll('.L').forEach((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;e.style.left=(50+R*Math.cos(a))+'%';e.style.top=(50+R*Math.sin(a))+'%';e.style.fontSize=fs+'px'})}
+let path=[],down=false;const wheel=$('wheel'),svg=$('path');
+function hit(x,y){let best=null,bd=1e9;wheel.querySelectorAll('.L').forEach(e=>{const r=e.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(d<r.width*.6&&d<bd){bd=d;best=e}});return best}
+function pt(e){const r=wheel.getBoundingClientRect(),q=e.getBoundingClientRect();return [(q.left+q.width/2-r.left)/r.width*100,(q.top+q.height/2-r.top)/r.height*100]}
+function draw(x,y){
+ const pts=path.map(pt);if(down&&x!=null){const r=wheel.getBoundingClientRect();pts.push([(x-r.left)/r.width*100,(y-r.top)/r.height*100])}
+ svg.setAttribute('viewBox','0 0 100 100');
+ svg.innerHTML=pts.length>1?'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8ef0f4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>':'';
+ setPreview(path.map(e=>e.textContent).join(''),'');
+}
+function setPreview(w,cls){const pv=$('preview');pv.className=(w?'on ':'')+cls;pv.innerHTML=[...w].map(c=>'<span>'+c+'</span>').join('');$('tutText').style.opacity=w?0:1}
+wheel.addEventListener('pointerdown',ev=>{if(busy)return;const e=hit(ev.clientX,ev.clientY);if(!e)return;down=true;path=[e];e.classList.add('sel');sfx.tap(0);buzz(8);$('finger').style.display='none';wheel.setPointerCapture(ev.pointerId);draw(ev.clientX,ev.clientY)});
+wheel.addEventListener('pointermove',ev=>{if(!down)return;const e=hit(ev.clientX,ev.clientY);
+ if(e){if(path.length>1&&e===path[path.length-2]){path.pop().classList.remove('sel')}else if(!path.includes(e)){path.push(e);e.classList.add('sel');sfx.tap(path.length);buzz(6)}}draw(ev.clientX,ev.clientY)});
+const end=()=>{if(!down)return;down=false;const w=path.map(e=>e.textContent).join('');wheel.querySelectorAll('.L').forEach(e=>e.classList.remove('sel'));path=[];svg.innerHTML='';submit(w)};
+wheel.addEventListener('pointerup',end);wheel.addEventListener('pointercancel',end);
+
+// ---------- playing ----------
+function setJar(){$('binN').textContent=st.jar}
+function foundList(){const k=cur+':'+wi;return st.found[k]||(st.found[k]=[])}
+function bonusList(){$('bonusList').innerHTML=st.recent.slice(0,2).map(r=>'<div>'+r.w+' <b>+'+r.v+'</b><img src="art/icon-coin.webp" alt=""></div>').join('')}
+function clearPreview(t){clearTimeout(clearPreview.t);clearPreview.t=setTimeout(()=>setPreview('',''),t)}
+function submit(w){
+ const W=L.words[wi];
+ if(w.length<2){setPreview('','');return}
+ if(w===W.word){setPreview(w,'good');sfx.good();buzz(20);clearPreview(450);solve();return}
+ if(w.length>=3&&accept.has(w)){
+  const f=foundList();
+  if(f.includes(w)){setPreview(w,'dup');banner('Already in the bin');sfx.bad()}
+  else{f.push(w);const v=(w.length>=5?10:5)*(st.owned.includes('ink')?2:1);st.coins+=v;st.jar++;buzz(12);
+   st.recent.unshift({w,v});st.recent=st.recent.slice(0,3);bonusList();
+   let msg='Misprint! '+w;if(st.jar>=10){const v=has('hangers')?50:25;st.jar=0;st.coins+=v;msg='Bin full! +'+v+' coins';sfx.print()}
+   save();setJar();banner(msg);setPreview(w,'dup');flyCoins($('preview'),Math.min(6,Math.round(v/2)))}
+ }else{setPreview(w,'bad');sfx.bad();buzz([10,40,10])}
+ clearPreview(500);
+}
+const SPLAT=c=>'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="'+c+'"/><circle cx="31" cy="12" r="3" fill="'+c+'"/><circle cx="9" cy="28" r="2.4" fill="'+c+'"/><circle cx="33" cy="27" r="1.8" fill="'+c+'"/><circle cx="12" cy="9" r="1.6" fill="'+c+'"/><path d="M20 26 q1 8 -1 11" stroke="'+c+'" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+function splat(){const row=$('words').querySelectorAll('.row')[wi-1];if(!row)return;const ts=row.querySelectorAll('.t');[ts[0],ts[ts.length-1]].forEach((t,k)=>{if(!t||Math.random()<.35)return;const d=document.createElement('div');d.className='splat';d.innerHTML=SPLAT('#1b3049');d.style.left=(k?'calc(100% + 2px)':'-2px');d.style.top=(k?'8%':'92%');t.style.position='relative';t.appendChild(d)})}
+function solve(){
+ if(!st.tut){st.tut=true;save();stopTut()}
+ wi++;hints={};buildTiles(wi-1);garble();splat();
+ if(wi<L.words.length){setTimeout(wheelLoad,300);return}
+ busy=true;wheel.querySelectorAll('.L').forEach(e=>e.remove());
+ const slogan=L.words.map(w=>w.word).join(' ');
+ setTimeout(()=>{sfx.print();$('printing').classList.add('on');
+  $('words').querySelectorAll('.t').forEach(t=>t.className='t ink');
+  const sq=$('squeegee');sq.classList.remove('go');void sq.offsetWidth;sq.classList.add('go')},500);
+ setTimeout(()=>{$('printing').classList.remove('on');const sp=$('shirtWrap');sp.style.transform='translate(150px,-330px) scale(.12) rotate(12deg)';sp.style.opacity=0},1500);
+ setTimeout(()=>{
+  const pay=30+slogan.replace(/ /g,'').length*4+salePerks();st.coins+=pay;st.sold++;
+  const extra=[];
+  const full=st.sold%5===0;if(full){const v=100+(has('rackx')?50:0);st.coins+=v;extra.push('Rack sold out! <b>+'+v+'</b>')}
+  const was=st.streak||0;
+  if(usedHint){st.streak=0;if(was>=2)extra.push('Hint used, hot press cooled off')}
+  else{st.streak=was+1;if(st.streak>=2){const v=Math.round(Math.min(50,(st.streak-1)*10)*(has('fan')?1.5:1));st.coins+=v;extra.push('<img class="pi" src="art/up-flame.webp" alt="">Hot press x'+st.streak+'! <b>+'+v+'</b>')}}
+  st.made.unshift({s:slogan,h:hueNow,c:L.c});st.made=st.made.slice(0,60);
+  const c=CUST[L.c];
+  if(cur===st.lvl){st.lvl++;st.max=Math.max(st.max,st.lvl);
+   const n=st.fame[L.c]=(st.fame[L.c]||0)+1;if(n%FRAME===0){st.coins+=FRAME_PAY;extra.push('<img class="pi" src="art/up-frame.webp" alt="">Gold frame for '+c.name.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase())+'! <b>+'+FRAME_PAY+'</b>')}}
+  save();rack();streakChip();shopBadge();
+  $('say').textContent=c.happy;
+  modal('<h2>SOLD!</h2><div class="tee" id="soldTee" style="width:170px;margin:0 auto;font-size:15px;filter:hue-rotate('+hueNow+'deg)">'+slogan.split(' ').join('<br>')+'</div><p>'+c.name+' paid <b>'+pay+' coins</b> at your '+shopName().toLowerCase()+'.</p>'+extra.map(x=>'<div class="perk">'+x+'</div>').join('')+'<button class="btn" id="next">NEXT ORDER</button>');
+  setTimeout(()=>flyCoins($('soldTee'),10),300);
+  $('next').onclick=()=>{closeModal();start(st.lvl)};
+ },2500);
+}
+$('shuf').onclick=()=>{if(busy)return;shuffle(letters);const ls=$('wheel').querySelectorAll('.L');ls.forEach((e,i)=>{e.textContent=letters[i];e.classList.remove('popin');void e.offsetWidth;e.classList.add('popin')});sfx.tap(2)};
+let hintWarn=0,usedHint=false;
+function hintLabel(){$('hintCost').textContent=50}
+$('hint').onclick=()=>{if(busy)return;const W=L.words[wi].word,j=[...W].findIndex((_,k)=>!hints[k]);if(j<0)return;
+ if(st.streak>=2&&!Object.keys(hints).length&&!(hintWarn>Date.now())){hintWarn=Date.now()+3000;banner('A hint cools your hot press x'+st.streak+'. Tap again');return}
+ if(st.coins<50){banner('Need 50 coins');sfx.bad();return}st.coins-=50;countTo();hints[j]=1;usedHint=true;save();buildTiles();sfx.tap(4);
+ if(Object.keys(hints).length===W.length)setTimeout(solve,450)};
+
+// ---------- first-time tutorial ----------
+let tutOn=false;
+function tutorial(){
+ tutOn=true;const word=L.words[0].word,tt=$('tutText');tt.textContent='Swipe '+[...word].join('-')+' to put it on the shirt';tt.style.display='block';
+ const f=$('finger');
+ (async function loop(){await new Promise(r=>setTimeout(r,700));
+  while(tutOn&&cur===0&&wi===0){
+   const ls=[...$('wheel').querySelectorAll('.L')],used=[],pts=[];
+   for(const ch of word){const e=ls.find(x=>x.textContent===ch&&!used.includes(x));if(e){used.push(e);pts.push([parseFloat(e.style.left),parseFloat(e.style.top)])}}
+   if(!down){f.style.display='block';f.style.transition='none';f.style.left=pts[0][0]+'%';f.style.top=pts[0][1]+'%';
+    for(let i=1;i<pts.length&&tutOn;i++){await new Promise(r=>setTimeout(r,450));f.style.transition='left .4s ease-in-out,top .4s ease-in-out';f.style.left=pts[i][0]+'%';f.style.top=pts[i][1]+'%'}
+    await new Promise(r=>setTimeout(r,700));f.style.display='none'}
+   await new Promise(r=>setTimeout(r,500))}
+  stopTut()})();
+}
+function stopTut(){tutOn=false;$('finger').style.display='none';$('tutText').style.display='none'}
+
+// ---------- menus ----------
+function modal(h){$('card').innerHTML=h;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!busy)closeModal()});
+const close='<button class="btn alt" data-close>CLOSE</button>';
+$('card').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModal()});
+$('binTag').onclick=()=>{const f=foundList();modal('<h2>MISPRINT BIN</h2><p>Extra real words you find pay coins. Every 10 fills the bin for <b>+'+(has('hangers')?50:25)+' coins</b>.</p><p>'+st.jar+'/10 in the bin.</p>'+(f.length?'<div class="words">'+f.map(w=>'<span>'+w+'</span>').join('')+'</div>':'<p><small>No misprints on this wheel yet. About '+L.words[wi].n+' everyday words hide in these letters.</small></p>')+close)};
+// ---------- WALL OF FAME: every customer's shirts, a gold frame for every 5 ----------
+const FRAME=5,FRAME_PAY=100;
+function custTotal(c){return LEVELS.filter(l=>l.c===c).length}
+function fameInit(){
+ // shirts printed before the wall existed didn't record their customer: match them back by slogan
+ let fixed=false;st.made.forEach(m=>{if(!m.c){const l=LEVELS.find(x=>x.words.map(w=>w.word).join(' ')===m.s);if(l){m.c=l.c;fixed=true}}});if(fixed)save();
+ if(st.fame)return;st.fame={};for(let i=0;i<Math.min(st.max,LEVELS.length);i++){const c=LEVELS[i].c;st.fame[c]=(st.fame[c]||0)+1}save()}
+function wall(sel){
+ const keys=Object.keys(CUST);let h='<h2>WALL OF FAME</h2><p>Every shirt you sell hangs here. Each <b>5 shirts</b> for a customer earns a gold frame and <b>+'+FRAME_PAY+' coins</b>.</p>';
+ h+=keys.map(k=>{const c=CUST[k],n=st.fame[k]||0,tot=custTotal(k),fr=Math.floor(n/FRAME),nx=n%FRAME;
+  return '<button class="fame'+(sel===k?' sel':'')+'" data-c="'+k+'"><img src="'+c.img+'" alt=""><span class="lil">'+c.name+'<br><small>'+n+' of '+tot+' shirts • '+(n>=tot?'complete!':(FRAME-nx)+' to next frame')+'</small><div class="bar"><i style="width:'+(n>=tot?100:nx/FRAME*100)+'%"></i></div></span><b class="frames"><img src="art/up-frame.webp" alt="">'+fr+'</b></button>'}).join('');
+ const list=st.made.filter(m=>!sel||m.c===sel);
+ h+='<p class="next">'+(sel?'Shirts for '+CUST[sel].name:'Latest prints')+(sel?' • <a href="#" id="allW">Show all</a>':'')+'</p>';
+ h+=list.length?'<div class="gal">'+list.slice(0,30).map(m=>'<div class="tee" style="filter:hue-rotate('+m.h+'deg)">'+m.s.split(' ').join('<br>')+'</div>').join('')+'</div>':'<p><small>No shirts here yet.</small></p>';
+ modal(h+close);
+ $('card').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>wall(b.dataset.c===sel?null:b.dataset.c));
+ const al=$('allW');if(al)al.onclick=e=>{e.preventDefault();wall()};
+}
+$('bDes').onclick=()=>wall();
+// ---------- MY SHOP: grow from a garage press to a flagship store ----------
+const STAGES=[
+ {n:'GARAGE PRESS',ups:[{id:'press',n:'Faster press',d:'+10 coins every sale',p:300,pay:10},{id:'ink',n:'Glow ink',d:'Misprint words pay double',p:450},{id:'rackx',n:'Bigger rack',d:'Sold-out rack pays +50 more',p:400}]},
+ {n:'STREET STALL',ups:[{id:'awning',n:'Striped awning',d:'+5 coins every sale',p:700,pay:5},{id:'cashbox',n:'Cash box',d:'+10 coins every sale',p:850,pay:10},{id:'radio',n:'Boom box',d:'Daily Drop pays 150',p:900}]},
+ {n:'CORNER SHOP',ups:[{id:'neon',n:'Neon sign',d:'+10 coins every sale',p:1200,pay:10},{id:'manq',n:'Mannequins',d:'+10 coins every sale',p:1400,pay:10},{id:'fan',n:'Turbo heater',d:'Hot press bonus +50%',p:1600}]},
+ {n:'MALL STORE',ups:[{id:'counter',n:'Glass counter',d:'+15 coins every sale',p:2000,pay:15},{id:'fitting',n:'Fitting room',d:'+15 coins every sale',p:2300,pay:15},{id:'hangers',n:'Gold hangers',d:'Full misprint bin pays 50',p:2600}]},
+ {n:'FLAGSHIP STORE',ups:[{id:'carpet',n:'Red carpet',d:'+20 coins every sale',p:3200,pay:20},{id:'spot',n:'Spotlights',d:'+20 coins every sale',p:3600,pay:20},{id:'gold',n:'Golden press',d:'+30 coins every sale',p:4000,pay:30}]}
+];
+const STAGE_BONUS=300;
+const has=id=>st.owned.includes(id);
+function stageNow(){for(let i=0;i<STAGES.length;i++)if(STAGES[i].ups.some(u=>!has(u.id)))return i;return STAGES.length}
+function shopName(){const i=stageNow();return STAGES[Math.min(i,STAGES.length-1)].n}
+function salePerks(){let t=0;STAGES.forEach(g=>g.ups.forEach(u=>{if(u.pay&&has(u.id))t+=u.pay}));return t}
+function shopBadge(){const i=stageNow();const ok=i<STAGES.length&&STAGES[i].ups.some(u=>!has(u.id)&&st.coins>=u.p);$('shopBadge').style.display=ok?'block':'none'}
+function shop(){
+ const i=stageNow();
+ let h='<h2>MY SHOP</h2>';
+ h+='<div class="pips">'+STAGES.map((_,k)=>'<i class="'+(k<i?'done':k===i?'cur':'')+'"></i>').join('')+'</div>';
+ if(i>=STAGES.length){h+='<div class="stg">FLAGSHIP STORE</div><p>Every upgrade is done. Your shop is the best in town!</p>'}
+ else{const g=STAGES[i],n=g.ups.filter(u=>has(u.id)).length;
+  h+='<div class="stg">'+g.n+'</div><div class="bar"><i style="width:'+(n/3*100)+'%"></i></div><p class="next">'+n+'/3 upgrades. Finish them all for <b>+'+STAGE_BONUS+' coins</b>'+(i+1<STAGES.length?' and grow into a <b>'+STAGES[i+1].n.toLowerCase()+'</b>':'')+'.</p>';
+  h+=g.ups.map(u=>{const own=has(u.id);return '<div class="item'+(own?' own':'')+'"><div class="ic"><img src="art/up-'+u.id+'.webp" alt=""></div><span>'+u.n+'<br><small>'+u.d+'</small></span><button class="btn" data-buy="'+u.id+'" '+(own||st.coins<u.p?'disabled':'')+'>'+(own?'✓':u.p)+'</button></div>'}).join('')}
+ const per=salePerks();if(per)h+='<div class="perk">Your upgrades add <b>+'+per+' coins</b> to every sale.</div>';
+ h+=noAdsRow()+close;modal(h);
+ $('card').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+ const na=$('noAds');if(na)na.onclick=buyNoAds;
+}
+function buy(id){const i=stageNow(),u=STAGES[i].ups.find(x=>x.id===id);if(!u||has(id)||st.coins<u.p)return;
+ st.coins-=u.p;st.owned.push(id);sfx.coin();buzz(15);
+ const done=STAGES[i].ups.every(x=>has(x.id));if(done)st.coins+=STAGE_BONUS;save();countTo();shopBadge();
+ if(done){sfx.print();modal('<h2>SHOP UPGRADED!</h2><div class="stg">'+(i+1<STAGES.length?STAGES[i+1].n:'FLAGSHIP STORE')+'</div><p>'+(i+1<STAGES.length?'Your '+STAGES[i].n.toLowerCase()+' grew into a <b>'+STAGES[i+1].n.toLowerCase()+'</b>!':'You finished every upgrade!')+'</p><p><b>+'+STAGE_BONUS+' coins</b></p><button class="btn" id="upOk">AWESOME</button>');
+  setTimeout(()=>flyCoins($('upOk'),10),250);$('upOk').onclick=shop}
+ else shop()}
+// Remove Ads is a real purchase in the iPhone app; the web version only shows where it lives.
+function noAdsRow(){return '<div class="item"><div class="ic"><img src="art/up-noads.webp" alt=""></div><span>Remove ads<br><small>No more ads between orders. Free bonus videos stay optional.</small></span><button class="btn alt" id="noAds">$2.99</button></div>'}
+function buyNoAds(){banner('Remove Ads is in the iPhone app')}
+$('bShop').onclick=shop;
+$('bLvls').onclick=()=>{const n=Math.max(LEVELS.length,st.max+1);let h='';for(let i=0;i<n;i++)h+='<button data-lv="'+i+'" class="'+(i<st.max?'done':'')+(i===cur?' cur':'')+'" '+(i>st.max?'disabled':'')+'>'+(i+1)+'</button>';
+ modal('<h2>LEVELS</h2><p>'+st.max+' of '+LEVELS.length+' orders done. Replay any finished order.</p><div class="lv">'+h+'</div>'+close);
+ $('card').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{closeModal();start(+b.dataset.lv)});const c=$('card').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})};
+$('bDrop').onclick=()=>{const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),ok=st.drop!==k;
+ modal('<h2>DAILY DROP</h2><img src="art/icon-drop.webp" style="width:110px" alt=""><p>'+(ok?'A box of free blanks arrived. Claim today\'s '+(has('radio')?150:100)+' coins!':'You opened today\'s box. Come back tomorrow.')+'</p><button class="btn" id="claim" '+(ok?'':'disabled')+'>'+(ok?'CLAIM '+(has('radio')?150:100):'CLAIMED')+'</button>'+close);
+ $('claim').onclick=()=>{if(!ok)return;const v=has('radio')?150:100;st.drop=k;st.coins+=v;save();flyCoins($('claim'),10);closeModal();badge();shopBadge();banner('+'+v+' coins')}};
+$('gear').onclick=()=>{modal('<h2>SETTINGS</h2><div class="sw">Sound<button class="tog'+(st.mute?'':' on')+'" id="tSnd" aria-label="Sound"></button></div><div class="sw">Vibration<button class="tog'+(st.hapt?' on':'')+'" id="tHap" aria-label="Vibration"></button></div><p><small>Progress is saved on this device.</small></p>'+close);
+ $('tSnd').onclick=e=>{st.mute=!st.mute;e.target.classList.toggle('on',!st.mute);save()};$('tHap').onclick=e=>{st.hapt=!st.hapt;e.target.classList.toggle('on',st.hapt);save()}};
+
+// ---------- start ----------
+fit();bonusList();
+modal('<h2>Loading orders…</h2>');
+fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d;fameInit();closeModal();start(st.lvl);
+ if(!st.made.length&&st.lvl===0)modal('<img src="art/logo.webp" style="width:220px" alt="Wordy Shirt"><p>Customers call in shirt slogans, but the line is <b>garbled</b>!</p><p>Swipe letters on the leather wheel to find each word. Finish the slogan to print the shirt and sell it. Extra real words go in the <b>misprint bin</b> for coins.</p><button class="btn" data-close>OPEN THE SHOP</button>')})
+ .catch(()=>modal('<h2>Couldn\'t load the orders</h2><p>Check your connection and reload.</p>'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# app-ads.txt for Wordy Shirt
+# Ad network lines are added here when the LevelPlay / Unity Ads app goes live.

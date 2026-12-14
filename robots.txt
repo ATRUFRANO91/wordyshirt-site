@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wordyshirt.com/sitemap.xml
