@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wordy Shirt</title>
-<meta name="claude:search" content="Wordy Shirt is a word puzzle game in a cartoon screen-printing workshop. Customers send garbled slogan orders; you swipe letters on a stitched leather wheel to find each word, print it on a t-shirt, and sell it for coins. Over 1,600 levels, a misprint bin for bonus words, a shop, designs gallery, levels list and a daily drop.">
+<meta name="claude:search" content="Wordy Shirt is a word puzzle game in a cartoon screen-printing workshop. Customers order shirts with fun slogans; you swipe letters on a stitched leather wheel to find each word, print it on a t-shirt, and sell it for coins. Over 1,600 levels, a misprint bin for bonus words, a shop, designs gallery, levels list and a daily drop.">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ body:before{content:"";position:fixed;inset:-40px;background:url(art/bg.jpg) cen
 #rackTees{display:flex;justify-content:center;gap:3px;margin-top:2px}
 #rackTees svg{width:17px;height:15px}
 
-/* Customer + garbled order */
+/* Customer + order */
 #cust{position:absolute;left:10px;top:96px;width:84px;height:84px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2}
 #bubble{position:absolute;left:110px;top:94px;width:196px;background:#fff;color:#14222f;border-radius:14px;padding:7px 11px 8px;box-shadow:0 3px 0 #c6d2dd,0 6px 14px rgba(0,0,0,.35);z-index:2}
 #bubble:before{content:"";position:absolute;left:-13px;top:40px;border:8px solid transparent;border-right:15px solid #fff;border-left:0}
@@ -185,7 +185,7 @@ body:before{content:"";position:fixed;inset:-40px;background:url(art/bg.jpg) cen
   <div id="streak" class="lil"></div>
 
   <img id="cust" src="art/cust-surfer.webp" alt="">
-  <div id="bubble"><div class="h">Garbled order:</div><div id="garble"></div><div id="say"></div></div>
+  <div id="bubble"><div class="h">One shirt, please…</div><div id="garble"></div><div id="say"></div></div>
   <div id="bonusList" class="lil"></div>
   <button id="binTag" class="lil">MISPRINT BIN<small><span id="binN">0</span>/10</small></button>
 
@@ -474,7 +474,7 @@ $('gear').onclick=()=>{modal('<h2>SETTINGS</h2><div class="sw">Sound<button clas
 fit();bonusList();
 modal('<h2>Loading orders…</h2>');
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d;fameInit();closeModal();start(st.lvl);
- if(!st.made.length&&st.lvl===0)modal('<img src="art/logo.webp" style="width:220px" alt="Wordy Shirt"><p>Customers call in shirt slogans, but the line is <b>garbled</b>!</p><p>Swipe letters on the leather wheel to find each word. Finish the slogan to print the shirt and sell it. Extra real words go in the <b>misprint bin</b> for coins.</p><button class="btn" data-close>OPEN THE SHOP</button>')})
+ if(!st.made.length&&st.lvl===0)modal('<img src="art/logo.webp" style="width:220px" alt="Wordy Shirt"><p>Customers order shirts with fun slogans. Your job is to find the words!</p><p>Swipe letters on the leather wheel to find each word. Finish the slogan to print the shirt and sell it. Extra real words go in the <b>misprint bin</b> for coins.</p><button class="btn" data-close>OPEN THE SHOP</button>')})
  .catch(()=>modal('<h2>Couldn\'t load the orders</h2><p>Check your connection and reload.</p>'));
 }
 </script>
