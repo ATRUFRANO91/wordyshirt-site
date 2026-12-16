@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wordy Shirt</title>
-<meta name="claude:search" content="Wordy Shirt is a word puzzle game in a cartoon screen-printing workshop. Customers send garbled slogan orders; you swipe letters on a stitched leather wheel to find each word, print it on a t-shirt, and sell it for coins. Over 170 levels, a misprint bin for bonus words, a shop, designs gallery, levels list and a daily drop.">
+<meta name="claude:search" content="Wordy Shirt is a word puzzle game in a cartoon screen-printing workshop. Customers send garbled slogan orders; you swipe letters on a stitched leather wheel to find each word, print it on a t-shirt, and sell it for coins. Over 1,600 levels, a misprint bin for bonus words, a shop, designs gallery, levels list and a daily drop.">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -277,7 +277,7 @@ function badge(){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t
 function start(i){
  cur=i;L=LEVELS[i%LEVELS.length];wi=0;hints={};busy=false;usedHint=false;
  const c=CUST[L.c];$('cust').src=c.img;$('say').textContent=c.lines[i%c.lines.length];
- $('star').textContent=i+1;$('lvlTab').textContent='LVL '+(i+1)+' • '+c.name;
+ $('star').textContent=i+1;$('star').style.fontSize=i>=999?'14px':'';$('lvlTab').textContent='LVL '+(i+1)+' • '+c.name;
  hueNow=HUES[(i+Math.floor(i/LEVELS.length)*3)%HUES.length];$('shirt').style.filter='hue-rotate('+hueNow+'deg) drop-shadow(0 8px 10px rgba(0,0,0,.35))';
  const sp=$('shirtWrap');sp.style.transition='none';sp.style.transform='';sp.style.opacity=1;void sp.offsetWidth;sp.style.transition='';
  rack();badge();shopBadge();streakChip();setJar();shownCoins=st.coins;showCoins();hintLabel();garble();buildTiles();wheelLoad();fit();
@@ -331,7 +331,7 @@ function bonusList(){$('bonusList').innerHTML=st.recent.slice(0,2).map(r=>'<div>
 function clearPreview(t){clearTimeout(clearPreview.t);clearPreview.t=setTimeout(()=>setPreview('',''),t)}
 function submit(w){
  const W=L.words[wi];
- if(w.length<2){setPreview('','');return}
+ if(w.length<2&&w!==W.word){setPreview('','');return}
  if(w===W.word){setPreview(w,'good');sfx.good();buzz(20);clearPreview(450);solve();return}
  if(w.length>=3&&accept.has(w)){
   const f=foundList();
